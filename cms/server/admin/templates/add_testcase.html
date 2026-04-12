@@ -1,38 +1,72 @@
 {% extends "base.html" %}
 
 {% block core %}
-<div class="core_title">
-  <h1><a href="{{ url("task", task.id) }}">{{ task.title }} ({{ task.name }})</a> - Upload testcase</h1>
+<div class="page-header">
+  <h1>
+    <a href="{{ url("task", task.id) }}">{{ task.title }} ({{ task.name }})</a>
+    &rsaquo; Upload Testcase
+  </h1>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url("task", task.id) }}">Back to Task</a>
+    <a class="btn btn-secondary" href="{{ url("dataset", dataset.id, "testcases", "add_multiple") }}">Bulk Upload (ZIP)</a>
+  </div>
 </div>
+
+<div class="info-box">
+  <strong>Single testcase upload</strong>
+  Upload one input file and its expected output file.
+  The <em>codename</em> identifies this testcase (e.g. <code>01</code>, <code>sample_1</code>).
+  Public testcases are shown to contestants as sample I/O on the task page.
+</div>
+
 <form enctype="multipart/form-data" action="{{ url("dataset", dataset.id, "testcases", "add") }}" method="POST">
   {{ xsrf_form_html|safe }}
-  <table>
-    <tr>
-      <td>Codename:</td>
-      <td>
-        <input type="text" name="codename"/>
-      </td>
-    </tr>
-    <tr>
-      <td>Input:</td>
-      <td>
-        <input type="file" name="input"/>
-      </td>
-    </tr>
-    <tr>
-      <td>Output:</td>
-      <td>
-        <input type="file" name="output"/>
-      </td>
-    </tr>
-    <tr>
-      <td>Public</td>
-      <td>
-        <input type="checkbox" name="public">
-      </td>
-    </tr>
-  </table>
-  <input type="submit" value="Upload">
-  <input type="Reset" >
+
+  <div class="card">
+    <h2>Testcase</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        <span class="info" title="Short identifier for this testcase. E.g. 01, 02, sample_1. Used in reports and filenames."></span>
+        Codename <span style="color:#c0392b">*</span>
+      </div>
+      <div class="form-field">
+        <input type="text" name="codename" placeholder="e.g. 01" autofocus required style="max-width:180px" />
+        <span class="form-hint">Unique within this dataset. E.g. <code>00</code>, <code>01</code>, <code>sample_1</code>.</span>
+      </div>
+
+      <div class="form-label">
+        Input file <span style="color:#c0392b">*</span>
+      </div>
+      <div class="form-field">
+        <input type="file" name="input" required />
+        <span class="form-hint">The input data fed to the contestant's program.</span>
+      </div>
+
+      <div class="form-label">
+        Output file <span style="color:#c0392b">*</span>
+      </div>
+      <div class="form-field">
+        <input type="file" name="output" required />
+        <span class="form-hint">The correct/expected output for this input.</span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Public testcases are shown to contestants as sample input/output on the task page."></span>
+        Visibility
+      </div>
+      <div class="form-field">
+        <div class="form-checkbox-row">
+          <input type="checkbox" name="public" id="tc_public" />
+          <label for="tc_public">Make this a <strong>public</strong> (sample) testcase</label>
+        </div>
+        <span class="form-hint">Public testcases appear as sample I/O. Hidden testcases are used for scoring only.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Upload Testcase</button>
+    <button type="reset" class="btn btn-secondary">Reset</button>
+  </div>
 </form>
 {% endblock core %}

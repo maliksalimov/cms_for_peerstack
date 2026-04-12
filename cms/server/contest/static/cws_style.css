@@ -2259,3 +2259,59 @@ td.token_rules p:last-child {
         font-size: 12px !important;
     }
 }
+
+.submission-intro {
+    margin: 6px 0 22px;
+    padding: 16px 18px;
+    border: 1px solid rgba(11, 102, 194, 0.14);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(236, 247, 255, 0.92));
+    box-shadow: 0 10px 24px rgba(10, 34, 67, 0.06);
+}
+
+.submission-intro-text {
+    margin: 0 0 12px;
+    color: var(--cws-muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.submission-language-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.submission-language-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 5px 10px;
+    background: rgba(11, 102, 194, 0.08);
+    color: var(--cws-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.submission-language-note {
+    margin: 8px 0 0;
+    color: var(--cws-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#load-starter-template {
+    margin-top: 10px;
+}
+
+#submit_solution .span9,
+#submit_solution .span5,
+#submit_solution .span4 {
+    margin-left: 0;
+}
+
+#submit_solution .submission-mode-container {
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 14px;
+}

@@ -1,79 +1,98 @@
 {% extends "base.html" %}
 
 {% block core %}
-<div class="core_title">
-  <h1>Tasks list of <a href="{{ url("contest", contest.id) }}">{{ contest.name }}</a></h1>
+<div class="page-header">
+  <h1>Tasks &mdash; <a href="{{ url("contest", contest.id) }}">{{ contest.name }}</a></h1>
+  <div class="page-actions">
+{% if admin.permission_all %}
+    <a class="btn btn-primary" href="{{ url("tasks", "add") }}">+ Create New Task</a>
+{% endif %}
+  </div>
 </div>
 
-<form action="{{ url("contest", contest.id, "tasks", "add") }}" method="POST">
+{% if contest.tasks %}
+<!-- Task list with ordering controls -->
+<form action="{{ url("contest", contest.id, "tasks") }}" method="POST" id="task-order-form">
   {{ xsrf_form_html|safe }}
-  Add a new task:
-  <select name="task_id">
-    <option value="null" selected>Select a new task</option>
-    {% for t in unassigned_tasks %}
-    <option value="{{ t.id }}">
-      {{ t.name }}
-    </option>
-    {% endfor %}
-  </select>
-  <input type="submit"
-{% if not admin.permission_all %}
-         disabled
-{% endif %}
-         value="Add task" />
+  <div class="card">
+    <h2>Tasks in this Contest ({{ contest.tasks|length }})</h2>
+
+    <div class="table-toolbar">
+      <span class="form-hint">Select a task with the radio button, then use the arrows to reorder it.</span>
+      <div class="table-toolbar-right">
+        <button type="submit" name="operation" value="Remove from contest" class="btn btn-danger btn-sm"
+          {% if not admin.permission_all %}disabled{% endif %}
+          onclick="return confirm('Remove the selected task from this contest?')">
+          Remove from contest
+        </button>
+      </div>
+    </div>
+
+    <table class="table-modern">
+      <thead>
+        <tr>
+          <th class="col-center" style="width:2.5em">#</th>
+          <th style="width:2.5em"></th>
+          <th>Name</th>
+          <th>Title</th>
+          <th style="width:8em">Reorder</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in contest.tasks %}
+        <tr>
+          <td class="col-num">{{ loop.index }}</td>
+          <td class="col-center">
+            <input type="radio" name="task_id" value="{{ t.id }}" />
+          </td>
+          <td><a href="{{ url("task", t.id) }}">{{ t.name }}</a></td>
+          <td>{{ t.title }}</td>
+          <td class="col-actions">
+            <button type="submit" name="operation" value="to the top" class="btn btn-secondary btn-sm"
+              {% if not admin.permission_all %}disabled{% endif %} title="Move to top">&#8657;</button>
+            <button type="submit" name="operation" value="up by 1" class="btn btn-secondary btn-sm"
+              {% if not admin.permission_all %}disabled{% endif %} title="Move up">&#8593;</button>
+            <button type="submit" name="operation" value="down by 1" class="btn btn-secondary btn-sm"
+              {% if not admin.permission_all %}disabled{% endif %} title="Move down">&#8595;</button>
+            <button type="submit" name="operation" value="to the bottom" class="btn btn-secondary btn-sm"
+              {% if not admin.permission_all %}disabled{% endif %} title="Move to bottom">&#8659;</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </form>
+{% else %}
+<div class="empty-state">
+  <p>No tasks have been added to this contest yet.</p>
+  <p>Create a new task or assign an existing one below.</p>
+</div>
+{% endif %}
 
-<form action="{{ url("contest", contest.id, "tasks") }}" method="POST">
-  {{ xsrf_form_html|safe }}
-  Remove selected task from the contest:
-  <input type="submit" name="operation"
-{% if not admin.permission_all %}
-         disabled
+{% if admin.permission_all %}
+<!-- Assign existing task -->
+<div class="card">
+  <h2>Assign Existing Task to Contest</h2>
+  {% if unassigned_tasks %}
+  <form action="{{ url("contest", contest.id, "tasks", "add") }}" method="POST">
+    {{ xsrf_form_html|safe }}
+    <div class="add-row-form">
+      <label>Task:</label>
+      <select name="task_id">
+        <option value="null" disabled selected>— select a task —</option>
+        {% for t in unassigned_tasks|sort(attribute="name") %}
+        <option value="{{ t.id }}">{{ t.name }}{% if t.title != t.name %} &mdash; {{ t.title }}{% endif %}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Add to Contest</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="form-hint">All existing tasks are already assigned to this contest.
+    <a href="{{ url("tasks", "add") }}">Create a new task</a> to add more.
+  </p>
+  {% endif %}
+</div>
 {% endif %}
-         value="Remove from contest" />
-
-  <br>
-
-  Move selected task:
-  <input type="submit" name="operation"
-{% if not admin.permission_all %}
-         disabled
-{% endif %}
-         value="to the top" />
-  <input type="submit" name="operation"
-{% if not admin.permission_all %}
-         disabled
-{% endif %}
-         value="up by 1" />
-  <input type="submit" name="operation"
-{% if not admin.permission_all %}
-         disabled
-{% endif %}
-         value="down by 1" />
-  <input type="submit" name="operation"
-{% if not admin.permission_all %}
-         disabled
-{% endif %}
-         value="to the bottom" />
-  <table class="bordered">
-    <thead>
-      <tr>
-        <th></th>
-        <th>Name</th>
-        <th>Title</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for t in contest.tasks %}
-      <tr>
-        <td>
-          <input type="radio" name="task_id" value="{{ t.id }}"/>
-        </td>
-        <td><a href="{{ url("task", t.id) }}">{{ t.name }}</a></td>
-        <td>{{ t.title }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</form>
 {% endblock core %}

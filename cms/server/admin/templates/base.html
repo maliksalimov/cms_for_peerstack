@@ -68,7 +68,8 @@ $(document).ready(init);
       <div id="sidebar">
 {% if admin is undefined %}
         <div id="sidebar_header">
-          <h1 class="parent">Administration</h1>
+          <h1 class="parent">CMS Admin</h1>
+          <p class="sidebar_lead">Platform-level contests, tasks, users, and teams.</p>
         </div>
 {% else %}
         <div id="sidebar_header">
@@ -77,10 +78,12 @@ $(document).ready(init);
               <form class="inline" action="{{ url("logout") }}" method="POST">{{ xsrf_form_html|safe }}<input type="submit" value="Logout"></form>
           </div>
           {% if contest is none %}
-          <h1 class="parent">Administration</h1>
+          <h1 class="parent">CMS Admin</h1>
+          <p class="sidebar_lead">Platform-level contests, tasks, users, and teams.</p>
           {% else %}
-          <h1 class="parent"><a href="{{ url() }}">Administration</a></h1>
-          <h1 class="child">{{ contest.name }}</h1>
+          <h1 class="parent"><a href="{{ url() }}">CMS Admin</a></h1>
+          <h1 class="child">Contest: {{ contest.name }}</h1>
+          <p class="sidebar_lead">Contest overview, submissions, users, and tasks.</p>
           {% endif %}
         </div>
         {% if config.secret_key == config.secret_key_default %}
@@ -121,7 +124,7 @@ $(document).ready(init);
           {% if contest_list|length > 5 %}
           <li>
             <a class="menu_link" href="{{ url("contests") }}">
-              (show more...)
+              (show more)
             </a>
           </li>
           {% endif %}
@@ -129,7 +132,7 @@ $(document).ready(init);
 {% if admin.permission_all %}
           <li class="menu_entry">
             <a class="menu_link" href="{{ url("contests", "add") }}">
-              (create new contest...)
+              (new contest)
             </a>
           </li>
 {% endif %}
@@ -154,7 +157,7 @@ $(document).ready(init);
           {% if task_list|length > 5 %}
           <li>
             <a class="menu_link" href="{{ url("tasks") }}">
-              (show more...)
+              (show more)
             </a>
           </li>
           {% endif %}
@@ -162,7 +165,7 @@ $(document).ready(init);
 {% if admin.permission_all %}
           <li class="menu_entry">
             <a class="menu_link" href="{{ url("tasks", "add") }}">
-              (create new task...)
+              (new task)
             </a>
           </li>
 {% endif %}
@@ -178,9 +181,9 @@ $(document).ready(init);
             <li>
               <a class="menu_link" href="{{ url("users") }}">
                 {% if user_list|length == 1 %}
-                  (show the only user...)
+                  (show the only user)
                 {% else %}
-                  (show the {{ user_list|length }} users...)
+                  (show the {{ user_list|length }} users)
                 {% endif %}
               </a>
             </li>
@@ -189,12 +192,12 @@ $(document).ready(init);
 {% if admin.permission_all %}
           <li class="menu_entry">
             <a class="menu_link" href="{{ url("users", "add") }}">
-              (create new user...)
+              (new user)
             </a>
           </li>
           <li class="menu_entry">
             <a class="menu_link" href="{{ url("users", "upload") }}">
-              (upload users...)
+              (bulk upload)
             </a>
           </li>
 {% endif %}
@@ -210,9 +213,9 @@ $(document).ready(init);
             <li>
               <a class="menu_link" href="{{ url("teams") }}">
                 {% if team_list|length == 1 %}
-                  (show the only team...)
+                  (show the only team)
                 {% else %}
-                  (show the {{ team_list|length }} teams...)
+                  (show the {{ team_list|length }} teams)
                 {% endif %}
               </a>
             </li>
@@ -221,14 +224,14 @@ $(document).ready(init);
 {% if admin.permission_all %}
           <li class="menu_entry">
             <a class="menu_link" href="{{ url("teams", "add") }}">
-              (create new team...)
+              (new team)
             </a>
           </li>
 {% endif %}
         </ul>
         {% else %}
           <ul class="menu">
-            <li class="menu_entry"><a class="menu_link" href="{{ url("contest", contest.id) }}">General</a></li>
+            <li class="menu_entry"><a class="menu_link" href="{{ url("contest", contest.id) }}">Dashboard</a></li>
             <li class="menu_entry"><a class="menu_link" href="{{ url("contest", contest.id, "ranking") }}">Ranking</a></li>
             <li class="menu_entry"><a class="menu_link" href="{{ url("contest", contest.id, "submissions") }}">Submissions</a></li>
             {% if contest.allow_user_tests %}<li class="menu_entry"><a class="menu_link" href="{{ url("contest", contest.id, "user_tests") }}">User tests</a></li>{% endif %}

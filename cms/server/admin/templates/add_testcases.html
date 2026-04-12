@@ -1,44 +1,95 @@
 {% extends "base.html" %}
 
 {% block core %}
-<div class="core_title">
-  <h1><a href="{{ url("task", task.id) }}">{{ task.title }} ({{ task.name }})</a> - Upload testcases</h1>
+<div class="page-header">
+  <h1>
+    <a href="{{ url("task", task.id) }}">{{ task.title }} ({{ task.name }})</a>
+    &rsaquo; Bulk Upload Testcases
+  </h1>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url("task", task.id) }}">Back to Task</a>
+    <a class="btn btn-secondary" href="{{ url("dataset", dataset.id, "testcases", "add") }}">Single Testcase</a>
+  </div>
 </div>
+
+<div class="info-box">
+  <strong>ZIP archive format</strong>
+  Create a ZIP file containing only the testcase files (no subdirectories).
+  Name input and output files using a consistent pattern with <code>*</code> as the codename placeholder:
+  <br/><br/>
+  <strong>Example 1</strong> — files named <code>input.01</code>, <code>output.01</code>, <code>input.02</code>, <code>output.02</code> &rarr;
+  use templates <code>input.*</code> and <code>output.*</code><br/>
+  <strong>Example 2</strong> — files named <code>01.in</code>, <code>01.out</code>, <code>02.in</code>, <code>02.out</code> &rarr;
+  use templates <code>*.in</code> and <code>*.out</code><br/>
+  <strong>Example 3</strong> — files named <code>1</code>, <code>1.a</code> (IOI style) &rarr;
+  use templates <code>*</code> and <code>*.a</code>
+</div>
+
 <form enctype="multipart/form-data" action="{{ url("dataset", dataset.id, "testcases", "add_multiple") }}" method="POST">
   {{ xsrf_form_html|safe }}
-  <table>
-    <tr>
-      <td>Archive (a zip file containing files only):</td>
-      <td>
-        <input type="file" name="archive"/>
-      </td>
-    </tr>
-    <tr>
-      <td>Public</td>
-      <td>
-        <input type="checkbox" name="public">
-      </td>
-    </tr>
-    <tr>
-      <td>Overwrite existing testcases</td>
-      <td>
-        <input type="checkbox" name="overwrite">
-      </td>
-    </tr>
-    <tr>
-      <td>Input file names template (use * as a testcase codename, for example: input.* or *.in)</td>
-      <td>
-        <input type="text" name="input_template" value="input.*">
-      </td>
-    </tr>
-    <tr>
-      <td>Output file names template (use * as a testcase codename, for example: output.* or *.out)</td>
-      <td>
-        <input type="text" name="output_template" value="output.*">
-      </td>
-    </tr>
-  </table>
-  <input type="submit" value="Upload">
-  <input type="Reset" >
+
+  <div class="card">
+    <h2>Archive</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        ZIP file <span style="color:#c0392b">*</span>
+      </div>
+      <div class="form-field">
+        <input type="file" name="archive" accept=".zip" required />
+        <span class="form-hint">A <code>.zip</code> archive containing flat files only (no subdirectories).</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>File Name Templates</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        <span class="info" title="Pattern for input files. Use * where the testcase codename appears. E.g. input.* or *.in"></span>
+        Input template
+      </div>
+      <div class="form-field">
+        <input type="text" name="input_template" value="input.*" style="max-width:220px" />
+        <span class="form-hint">Use <code>*</code> as the codename placeholder. E.g. <code>input.*</code>, <code>*.in</code>, <code>*</code></span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Pattern for output files. Use * where the testcase codename appears. E.g. output.* or *.out"></span>
+        Output template
+      </div>
+      <div class="form-field">
+        <input type="text" name="output_template" value="output.*" style="max-width:220px" />
+        <span class="form-hint">Use <code>*</code> as the codename placeholder. E.g. <code>output.*</code>, <code>*.out</code>, <code>*.a</code></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Options</h2>
+    <div class="form-grid">
+      <div class="form-label">Visibility</div>
+      <div class="form-field">
+        <div class="form-checkbox-row">
+          <input type="checkbox" name="public" id="tc_public" />
+          <label for="tc_public">Mark all uploaded testcases as <strong>public</strong> (sample)</label>
+        </div>
+        <span class="form-hint">Public testcases are shown as sample I/O to contestants. Leave unchecked for scoring-only testcases.</span>
+      </div>
+
+      <div class="form-label">Conflicts</div>
+      <div class="form-field">
+        <div class="form-checkbox-row">
+          <input type="checkbox" name="overwrite" id="tc_overwrite" />
+          <label for="tc_overwrite">Overwrite existing testcases with the same codename</label>
+        </div>
+        <span class="form-hint">If unchecked, testcases with a duplicate codename will be skipped.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Upload Testcases</button>
+    <button type="reset" class="btn btn-secondary">Reset</button>
+  </div>
 </form>
 {% endblock core %}

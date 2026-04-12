@@ -168,9 +168,45 @@ $(document).ready(function () {
         'C++17 / g++': 'text/x-c++src',
         'C++20 / g++': 'text/x-c++src',
         'C11 / gcc': 'text/x-csrc',
+        'Java / JDK': 'text/x-java',
+        'JavaScript / Node.js': 'text/javascript',
         'Python 3 / CPython': 'text/x-python',
         'Python 3 / PyPy': 'text/x-python'
     };
+    var languageExtensions = {
+        'C++11 / g++': '.cpp',
+        'C++14 / g++': '.cpp',
+        'C++17 / g++': '.cpp',
+        'C++20 / g++': '.cpp',
+        'C11 / gcc': '.c',
+        'Java / JDK': '.java',
+        'JavaScript / Node.js': '.js',
+        'Python 3 / CPython': '.py',
+        'Python 3 / PyPy': '.py'
+    };
+    var starterTemplates = {
+        'C11 / gcc': '#include <stdio.h>\n\nint main(void) {\n    return 0;\n}\n',
+        'Java / JDK': 'public class Main {\n    public static void main(String[] args) {\n    }\n}\n',
+        'JavaScript / Node.js': 'function main() {\n    // Read input from stdin and write the answer to stdout.\n}\n\nmain();\n'
+    };
+
+    function setEditorLanguage(lang) {
+        if (codeEditor) {
+            codeEditor.setOption('mode', languageMap[lang] || 'text/plain');
+        }
+    }
+
+    function loadStarterTemplate(lang) {
+        if (!codeEditor) {
+            return;
+        }
+
+        var starter = starterTemplates[lang];
+        if (starter) {
+            codeEditor.setValue(starter);
+            codeEditor.focus();
+        }
+    }
 
     function initCodeEditor() {
         if (!codeEditor) {
@@ -185,15 +221,14 @@ $(document).ready(function () {
                 autoCloseBrackets: true,
                 styleActiveLine: true,
                 highlightSelectionMatches: {showToken: /\w/, annotateScrollbar: true},
-                height: '400px'
+                height: '400px',
+                viewportMargin: Infinity
             });
         }
-    }
 
-    function updateEditorLanguage(lang) {
-        if (codeEditor) {
-            var mode = languageMap[lang] || 'text/plain';
-            codeEditor.setOption('mode', mode);
+        setEditorLanguage($('#editor-language').val());
+        if (!codeEditor.getValue().trim()) {
+            loadStarterTemplate($('#editor-language').val());
         }
     }
 
@@ -217,7 +252,16 @@ $(document).ready(function () {
 
     // Handle language change in code editor
     $('#editor-language').on('change', function() {
-        updateEditorLanguage($(this).val());
+        var language = $(this).val();
+        setEditorLanguage(language);
+        if (!codeEditor || !codeEditor.getValue().trim()) {
+            loadStarterTemplate(language);
+        }
+    });
+
+    $('#load-starter-template').on('click', function() {
+        var language = $('#editor-language').val();
+        loadStarterTemplate(language);
     });
 
     // Handle form submission for code editor
@@ -236,16 +280,6 @@ $(document).ready(function () {
         }
 
         var language = $('#editor-language').val();
-        var languageExtensions = {
-            'C++11 / g++': '.cpp',
-            'C++14 / g++': '.cpp',
-            'C++17 / g++': '.cpp',
-            'C++20 / g++': '.cpp',
-            'C11 / gcc': '.c',
-            'Python 3 / CPython': '.py',
-            'Python 3 / PyPy': '.py'
-        };
-        
         var extension = languageExtensions[language] || '.txt';
         
         // Create a hidden form to submit the code
@@ -299,6 +333,17 @@ $(document).ready(function () {
 
 <div class="page-header">
     <h1>{% trans name=task.title, short_name=task.name %}{{ name }} ({{ short_name }}) <small>submissions</small>{% endtrans %}</h1>
+</div>
+
+<div class="submission-intro">
+    <p class="submission-intro-text">{% trans %}Pick the quickest way to send a solution. Upload files for your final build, or write code directly in the browser for smaller edits and fast retries.{% endtrans %}</p>
+    {% if task.submission_format|any("endswith", ".%l") %}
+    <div class="submission-language-strip">
+        {% for lang in contest.languages %}
+            <span class="submission-language-chip">{{ lang }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
 </div>
 
 {% if score_type is defined %}
@@ -374,8 +419,8 @@ $(document).ready(function () {
     <!-- Toggle between file upload and code editor -->
     <div class="span9">
         <div class="submission-mode-toggle">
-            <button type="button" class="mode-toggle-btn active" data-mode="upload">📤 Upload File</button>
-            <button type="button" class="mode-toggle-btn" data-mode="editor">✏️ Write Code</button>
+            <button type="button" class="mode-toggle-btn active" data-mode="upload">Upload file</button>
+            <button type="button" class="mode-toggle-btn" data-mode="editor">Use editor</button>
         </div>
     </div>
 
@@ -408,8 +453,8 @@ $(document).ready(function () {
 {% endif %}
                 <div class="control-group">
                     <div class="controls">
-                        <button type="submit" class="btn btn-success">{% trans %}Submit{% endtrans %}</button>
-                        <button type="reset" class="btn">{% trans %}Reset{% endtrans %}</button>
+                        <button type="submit" class="btn btn-success">{% trans %}Submit solution{% endtrans %}</button>
+                        <button type="reset" class="btn">{% trans %}Clear{% endtrans %}</button>
                     </div>
                 </div>
             </fieldset>
@@ -430,6 +475,8 @@ $(document).ready(function () {
                             <option value="{{ lang }}">{{ lang }}</option>
 {% endfor %}
                         </select>
+                        <p class="submission-language-note">{% trans %}The editor switches syntax highlighting automatically when you change the language.{% endtrans %}</p>
+                        <button type="button" id="load-starter-template" class="btn btn-small">{% trans %}Insert starter template{% endtrans %}</button>
                     </div>
                 </div>
                 {% endif %}
@@ -444,8 +491,8 @@ $(document).ready(function () {
 
                 <div class="control-group">
                     <div class="controls">
-                        <button type="submit" class="btn btn-success">{% trans %}Submit{% endtrans %}</button>
-                        <button type="reset" class="btn">{% trans %}Reset{% endtrans %}</button>
+                        <button type="submit" class="btn btn-success">{% trans %}Submit solution{% endtrans %}</button>
+                        <button type="reset" class="btn">{% trans %}Clear{% endtrans %}</button>
                     </div>
                 </div>
             </fieldset>
@@ -464,8 +511,8 @@ $(document).ready(function () {
                 </div>
                 <div class="control-group">
                     <div class="controls">
-                        <button type="submit" class="btn btn-success">{% trans %}Submit{% endtrans %}</button>
-                        <button type="reset" class="btn">{% trans %}Reset{% endtrans %}</button>
+                        <button type="submit" class="btn btn-success">{% trans %}Submit solution{% endtrans %}</button>
+                        <button type="reset" class="btn">{% trans %}Clear{% endtrans %}</button>
                     </div>
                 </div>
             </fieldset>

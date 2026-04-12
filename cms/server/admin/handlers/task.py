@@ -55,17 +55,21 @@ class AddTaskHandler(SimpleHandler("add_task.html", permission_all=True)):
         fallback_page = self.url("tasks", "add")
 
         try:
-            attrs = dict()
+            task_attrs = dict()
 
-            self.get_string(attrs, "name", empty=None)
-            assert attrs.get("name") is not None, "No task name specified."
-            attrs["title"] = attrs["name"]
+            self.get_string(task_attrs, "name", empty=None)
+            assert task_attrs.get("name") is not None, "No task name specified."
+
+            # Use title if provided, otherwise default to name.
+            self.get_string(task_attrs, "title", empty=None)
+            if not task_attrs.get("title"):
+                task_attrs["title"] = task_attrs["name"]
 
             # Set default submission format as ["taskname.%l"]
-            attrs["submission_format"] = ["%s.%%l" % attrs["name"]]
+            task_attrs["submission_format"] = ["%s.%%l" % task_attrs["name"]]
 
             # Create the task.
-            task = Task(**attrs)
+            task = Task(**task_attrs)
             self.sql_session.add(task)
 
         except Exception as error:
@@ -75,17 +79,25 @@ class AddTaskHandler(SimpleHandler("add_task.html", permission_all=True)):
             return
 
         try:
-            attrs = dict()
+            dataset_attrs = dict()
+
+            # Collect optional time/memory limits for the default dataset.
+            time_limit_str = self.get_argument("time_limit", None)
+            if time_limit_str and time_limit_str.strip():
+                dataset_attrs["time_limit"] = float(time_limit_str)
+            memory_limit_str = self.get_argument("memory_limit", None)
+            if memory_limit_str and memory_limit_str.strip():
+                dataset_attrs["memory_limit"] = int(memory_limit_str) * 1024 * 1024
 
             # Create its first dataset.
-            attrs["description"] = "Default"
-            attrs["autojudge"] = True
-            attrs["task_type"] = "Batch"
-            attrs["task_type_parameters"] = ["alone", ["", ""], "diff"]
-            attrs["score_type"] = "Sum"
-            attrs["score_type_parameters"] = 100
-            attrs["task"] = task
-            dataset = Dataset(**attrs)
+            dataset_attrs["description"] = "Default"
+            dataset_attrs["autojudge"] = True
+            dataset_attrs["task_type"] = "Batch"
+            dataset_attrs["task_type_parameters"] = ["alone", ["", ""], "diff"]
+            dataset_attrs["score_type"] = "Sum"
+            dataset_attrs["score_type_parameters"] = 100
+            dataset_attrs["task"] = task
+            dataset = Dataset(**dataset_attrs)
             self.sql_session.add(dataset)
 
             # Make the dataset active. Life works better that way.

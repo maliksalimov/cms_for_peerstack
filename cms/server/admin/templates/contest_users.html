@@ -1,62 +1,115 @@
 {% extends "base.html" %}
 
 {% block core %}
-<div class="core_title">
-  <h1>Users list</h1>
-</div>
 
 {% include "fragments/overload_warning.html" %}
 
-<form action="{{ url("contest", contest.id, "users", "add") }}" method="POST">
-  {{ xsrf_form_html|safe }}
-  Add a new user:
-  <select name="user_id">
-    <option value="null" selected>Select a new user</option>
-    {% for u in unassigned_users %}
-    <option value="{{ u.id }}">
-      {{ u.username }}
-    </option>
-    {% endfor %}
-  </select>
-  <input type="submit"
-{% if not admin.permission_all %}
-         disabled
+<div class="page-header">
+  <h1>Users &mdash; <a href="{{ url("contest", contest.id) }}">{{ contest.name }}</a></h1>
+  <div class="page-actions">
+{% if admin.permission_all %}
+    <a class="btn btn-secondary" href="{{ url("users", "add") }}">+ Create New User</a>
+    <a class="btn btn-secondary" href="{{ url("users", "upload") }}">Bulk Upload (CSV)</a>
 {% endif %}
-         value="Add user" />
-</form>
+  </div>
+</div>
 
+{% set participations = contest.participations|sort(attribute="user.username") %}
+
+{% if participations %}
+<!-- Current participants -->
 <form action="{{ url("contest", contest.id, "users") }}" method="POST">
   {{ xsrf_form_html|safe }}
-  Edit selected user:
-  <input type="submit"
-         name="operation"
-         value="Remove from contest"
-{% if not admin.permission_all %}
-         disabled
-{% endif %}
-         />
-  <table class="bordered">
-    <thead>
-      <tr>
-        <th></th>
-        <th>Username</th>
-        <th>First name</th>
-        <th>Last name</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for u in contest.participations|map(attribute="user")|sort(attribute="username") %}
-      <tr>
-        <td>
-          <input type="radio" name="user_id" value="{{ u.id }}"/>
-        </td>
-        <td><a href="{{ url("contest", contest.id, "user", u.id, "edit") }}">{{ u.username }}</a></td>
-        <td>{{ u.first_name }}</td>
-        <td>{{ u.last_name }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card">
+    <h2>Participants ({{ participations|length }})</h2>
+
+    <div class="table-toolbar">
+      <span class="form-hint">Select a user with the radio button to perform actions.</span>
+      <div class="table-toolbar-right">
+        <button type="submit" name="operation" value="Remove from contest" class="btn btn-danger btn-sm"
+          {% if not admin.permission_all %}disabled{% endif %}
+          onclick="return confirm('Remove the selected user from this contest?')">
+          Remove from contest
+        </button>
+      </div>
+    </div>
+
+    <table class="table-modern">
+      <thead>
+        <tr>
+          <th style="width:2.5em"></th>
+          <th>Username</th>
+          <th>First Name</th>
+          <th>Last Name</th>
+          <th>Hidden</th>
+          <th>Unrestricted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in participations %}
+        {% set u = p.user %}
+        <tr>
+          <td class="col-center">
+            <input type="radio" name="user_id" value="{{ u.id }}" />
+          </td>
+          <td><a href="{{ url("contest", contest.id, "user", u.id, "edit") }}">{{ u.username }}</a></td>
+          <td>{{ u.first_name }}</td>
+          <td>{{ u.last_name }}</td>
+          <td class="col-center">
+            {% if p.hidden %}
+            <span class="badge badge-warning" title="Hidden from ranking">Hidden</span>
+            {% else %}
+            <span class="badge badge-neutral">&#8212;</span>
+            {% endif %}
+          </td>
+          <td class="col-center">
+            {% if p.unrestricted %}
+            <span class="badge badge-success">Yes</span>
+            {% else %}
+            <span class="badge badge-neutral">&#8212;</span>
+            {% endif %}
+          </td>
+          <td class="col-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url("contest", contest.id, "user", u.id, "edit") }}">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </form>
+{% else %}
+<div class="empty-state">
+  <p>No users have been added to this contest yet.</p>
+  <p>Assign existing users below, or create new ones.</p>
+</div>
+{% endif %}
+
+{% if admin.permission_all %}
+<!-- Assign existing user -->
+<div class="card">
+  <h2>Add Existing User to Contest</h2>
+  {% if unassigned_users %}
+  <form action="{{ url("contest", contest.id, "users", "add") }}" method="POST">
+    {{ xsrf_form_html|safe }}
+    <div class="add-row-form">
+      <label>User:</label>
+      <select name="user_id">
+        <option value="null" disabled selected>— select a user —</option>
+        {% for u in unassigned_users|sort(attribute="username") %}
+        <option value="{{ u.id }}">{{ u.username }}{% if u.first_name or u.last_name %} ({{ u.first_name }} {{ u.last_name }}){% endif %}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Add to Contest</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="form-hint">All registered users are already in this contest.
+    <a href="{{ url("users", "add") }}">Create a new user</a> to add more.
+  </p>
+  {% endif %}
+</div>
+{% endif %}
 
 {% endblock core %}

@@ -50,7 +50,25 @@ class AddContestHandler(
 
             self.get_string(attrs, "name", empty=None)
             assert attrs.get("name") is not None, "No contest name specified."
-            attrs["description"] = attrs["name"]
+
+            # Use description if provided, otherwise default to name.
+            self.get_string(attrs, "description", empty=None)
+            if not attrs.get("description"):
+                attrs["description"] = attrs["name"]
+
+            # Languages: empty list means all allowed.
+            attrs["languages"] = self.get_arguments("languages")
+
+            # Boolean options.
+            self.get_bool(attrs, "submissions_download_allowed")
+            self.get_bool(attrs, "allow_questions")
+            self.get_bool(attrs, "allow_user_tests")
+            self.get_bool(attrs, "allow_password_authentication")
+
+            # Schedule (optional — leave as DB defaults if blank).
+            self.get_datetime(attrs, "start")
+            self.get_datetime(attrs, "stop")
+            self.get_string(attrs, "timezone", empty=None)
 
             # Create the contest.
             contest = Contest(**attrs)

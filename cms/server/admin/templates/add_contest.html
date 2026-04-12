@@ -1,22 +1,121 @@
 {% extends "base.html" %}
 
-{% block js %}
-
-{% endblock js %}
-
 {% block core %}
-<div class="core_title">
-  <h1>New contest</h1>
+<div class="page-header">
+  <h1>New Contest</h1>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url("contests") }}">Back to Contests</a>
+  </div>
 </div>
 
-<!-- We use "multipart/form-data" to have Tornado distinguish between missing and empty values. -->
-<form enctype="multipart/form-data" action="{{ url("contests", "add") }}" method="POST" name="add_contest">
+<form enctype="multipart/form-data" action="{{ url("contests", "add") }}" method="POST">
   {{ xsrf_form_html|safe }}
-  <span class="info" title="A short name for the contest, preferably using only letters, numbers and underscores."></span>
-  Name:
-  <input type="text" name="name">
 
-  <input type="submit">
+  <!-- Basic Info -->
+  <div class="card">
+    <h2>Basic Information</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        <span class="info" title="A short identifier for the contest. Use only letters, numbers, and underscores. This is used internally and in URLs."></span>
+        Name <span style="color:#c0392b">*</span>
+      </div>
+      <div class="form-field">
+        <input type="text" name="name" placeholder="e.g. ioi2024" autofocus required />
+        <span class="form-hint">Short identifier — letters, numbers, underscores only. No spaces.</span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="The full name of the contest as shown to contestants."></span>
+        Title
+      </div>
+      <div class="form-field">
+        <input type="text" name="description" placeholder="e.g. International Olympiad in Informatics 2024" />
+        <span class="form-hint">Full display name shown to contestants. Defaults to Name if left blank.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule -->
+  <div class="card">
+    <h2>Schedule</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        <span class="info" title="Contest start time in UTC. Format: YYYY-MM-DD HH:MM:SS"></span>
+        Start time (UTC)
+      </div>
+      <div class="form-field">
+        <input type="text" name="start" placeholder="2024-07-29 09:00:00" />
+        <span class="form-hint">Format: <code>YYYY-MM-DD HH:MM:SS</code> in UTC. Leave blank to set later.</span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Contest end time in UTC. Format: YYYY-MM-DD HH:MM:SS"></span>
+        End time (UTC)
+      </div>
+      <div class="form-field">
+        <input type="text" name="stop" placeholder="2024-07-29 14:00:00" />
+        <span class="form-hint">Format: <code>YYYY-MM-DD HH:MM:SS</code> in UTC. Leave blank to set later.</span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Timezone for displaying times to contestants. E.g. Europe/Rome, America/New_York"></span>
+        Timezone
+      </div>
+      <div class="form-field">
+        <input type="text" name="timezone" placeholder="UTC" />
+        <span class="form-hint">E.g. <code>Europe/Rome</code>, <code>Asia/Tokyo</code>. Affects how times are shown to contestants.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="card">
+    <h2>Features</h2>
+    <div class="form-grid">
+      <div class="form-label">Options</div>
+      <div class="form-field">
+        <div class="form-checkbox-group">
+          <label>
+            <input type="checkbox" name="allow_questions" checked />
+            Allow contestants to ask questions
+          </label>
+          <label>
+            <input type="checkbox" name="allow_user_tests" />
+            Allow contestants to run their own tests
+          </label>
+          <label>
+            <input type="checkbox" name="submissions_download_allowed" />
+            Allow contestants to download their submissions
+          </label>
+          <label>
+            <input type="checkbox" name="allow_password_authentication" checked />
+            Allow login with username &amp; password
+          </label>
+        </div>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Programming languages contestants may use. Leave all unchecked to allow any language."></span>
+        Allowed languages
+      </div>
+      <div class="form-field">
+        <div class="form-checkbox-group">
+          {% for lang in LANGUAGES %}
+          <label>
+            <input type="checkbox" name="languages" value="{{ lang.name }}" checked />
+            {{ lang.name }}
+          </label>
+          {% endfor %}
+        </div>
+        <span class="form-hint">Check languages contestants can submit in. Leave all unchecked to allow every available language.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Create Contest</button>
+    <a href="{{ url("contests") }}" class="btn btn-secondary">Cancel</a>
+    <span class="form-hint" style="margin-left:0.5em;">All settings can be changed after creation.</span>
+  </div>
 </form>
-
 {% endblock core %}

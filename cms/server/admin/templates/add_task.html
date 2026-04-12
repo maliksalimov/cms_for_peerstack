@@ -1,20 +1,75 @@
 {% extends "base.html" %}
 
 {% block core %}
-
-<div class="core_title">
-  <h1>New task</h1>
+<div class="page-header">
+  <h1>New Task</h1>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url("tasks") }}">Back to Tasks</a>
+  </div>
 </div>
 
-<!-- We use "multipart/form-data" to have Tornado distinguish between missing and empty values. -->
-<form enctype="multipart/form-data" action="{{ url("tasks", "add") }}" method="post" >
+<div class="info-box">
+  <strong>What happens when you create a task?</strong>
+  A task is created globally and can then be assigned to one or more contests.
+  A default <em>Batch</em> dataset is created automatically — you can configure
+  time/memory limits, task type, score type, and upload testcases after creation.
+</div>
+
+<form enctype="multipart/form-data" action="{{ url("tasks", "add") }}" method="post">
   {{ xsrf_form_html|safe }}
-  <span class="info" title="A short name for the task, preferably using only letters, numbers and underscores."></span>
-  Name:
-  <input type="text" name="name">
 
-  <input type="submit">
+  <!-- Identity -->
+  <div class="card">
+    <h2>Task Identity</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        <span class="info" title="Short identifier used in file names and submission formats. Letters, numbers, underscores only."></span>
+        Name <span style="color:#c0392b">*</span>
+      </div>
+      <div class="form-field">
+        <input type="text" name="name" placeholder="e.g. sorting" autofocus required />
+        <span class="form-hint">Used internally and for submission file names (e.g. <code>sorting.cpp</code>). No spaces.</span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Full title shown to contestants on the task page."></span>
+        Title
+      </div>
+      <div class="form-field">
+        <input type="text" name="title" placeholder="e.g. Sorting Numbers" />
+        <span class="form-hint">Display name shown to contestants. Defaults to Name if left blank.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Default limits -->
+  <div class="card">
+    <h2>Default Limits</h2>
+    <div class="form-grid">
+      <div class="form-label">
+        <span class="info" title="Maximum CPU time per evaluation, in seconds. E.g. 1 or 2.5"></span>
+        Time limit
+      </div>
+      <div class="form-field">
+        <input type="text" name="time_limit" placeholder="e.g. 1" style="max-width:140px" />
+        <span class="form-hint">Seconds. E.g. <code>1</code> or <code>2.5</code>. Leave blank to set later.</span>
+      </div>
+
+      <div class="form-label">
+        <span class="info" title="Maximum memory usage per evaluation, in MiB (mebibytes, 2^20 bytes)."></span>
+        Memory limit
+      </div>
+      <div class="form-field">
+        <input type="text" name="memory_limit" placeholder="e.g. 256" style="max-width:140px" />
+        <span class="form-hint">MiB (mebibytes). E.g. <code>256</code>. Leave blank to set later.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Create Task</button>
+    <a href="{{ url("tasks") }}" class="btn btn-secondary">Cancel</a>
+    <span class="form-hint" style="margin-left:0.5em;">Testcases, checker, and all other settings are configured after creation.</span>
+  </div>
 </form>
-
 {% endblock core %}
-
