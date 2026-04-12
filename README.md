@@ -1,4 +1,4 @@
-# CMS for PeersTA/CM
+# CMS for PeerStack
 
 A production-ready fork of the [Contest Management System (CMS)](https://github.com/cms-dev/cms) customised for the PeersTA/CM platform. Built on top of [preklis/cms-beu](https://github.com/preklis/cms-beu) — full credit and gratitude to **Preklis** for the foundational work this project is built upon.
 
